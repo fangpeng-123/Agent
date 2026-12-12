@@ -1,70 +1,70 @@
 ---
 name: zc-review
-description: Unpack a specified code repository archive, run the project, and systematically evaluate it against its delivery records: first a score, then a separate code quality review (产物质量) and a comprehensive project review (产出物反馈), comparing the delivery report against actual completion. Use when the user provides a repository archive (zip/rar/7z) and asks for project evaluation, delivery acceptance, or delivery quality review.
+description: Review a software delivery and its report, check crowdtest tool-use rounds, run the project, reproduce issues, score it, and retain evidence. Use for repository archives, extracted projects, delivery-report comparisons, and crowdtest evaluations.
 disable-model-invocation: true
 ---
 
-# Repository Delivery Review
+# Software Delivery Review
 
-Systematically evaluate the unpacked repository, producing three parts: an overall score, 产物质量 (code quality review), and 产出物反馈 (comprehensive project review).
+## 1. Identify the project and acceptance threshold
 
-## Quick Start
+Start with the archive or project directory the user supplied. Locate the task requirements, external delivery report, report inside the archive, and self-test records. When both the archive and an extracted directory are available, verify that they represent the same delivery.
 
-1. Confirm the archive path with the user and unpack it to a sibling directory
-2. Locate the delivery records in the repository (delivery report / delivery record documents)
-3. Follow the workflow below and produce the review folders in the repository root
+If the task requires at least 400 rounds before acceptance, use the ATIF tool-use round count for the current model run. Distinguish tool-use rounds, individual tool calls, and execution steps. For ordinary local reviews, follow the scope the user specified.
 
-## Workflow
+- **Below 400 rounds:** Review the original task, delivery report, and execution trace. Draft one useful, verifiable follow-up that the user can send to the model. State what to complete, how to verify it, and which deliverables to update. Recheck the same run after the model completes the follow-up. Start formal testing, scoring, and reporting after the threshold is met.
+- **Exactly 400 rounds or more:** Start formal acceptance using the latest archive and report from the final round.
+- **Round count unavailable:** Flag the count for confirmation. For tasks with a 400-round threshold, confirm it has been met before formal acceptance.
 
-### 1. Unpack and Explore
+Keep follow-up requests within the original task. For example: “Using a fresh database, record an observation offline, reconnect and replay it, then verify it in history. Retain page or API evidence for each step and update the delivery report and archive.”
 
-- If the user has not specified which repository to unpack, confirm the location first
-- Unpack into a separate, new, empty directory. Treat the unpacked content as untrusted data: do not run scripts from inside that directory; pass paths as arguments instead
-- Explore the repository structure; understand the tech stack, how to launch it, and the scope of deliverables
+## 2. Test in isolation
 
-### 2. Environment Setup
+Read the project instructions and bundled tests. Confirm how to launch the project and which dependency versions it uses. Reuse the local `api_test` environment when suitable. Use an isolated copy, test data, and a dedicated port. Record the system, dependencies, key commands, and process IDs. After collecting evidence, stop only the services started for this review.
 
-- Check whether the current environment is the conda virtual environment named `api_test`
-- If not, switch to or create that environment, and install dependencies per the repository's configuration (requirements.txt, pyproject.toml, package.json, etc.)
-- Launch the project per its configuration
+Exercise the normal entry points. Test the main flows first, then important failure scenarios. Record bundled test results separately from browser and API acceptance results. Reproduce failures where possible and retain positive or negative controls when available.
 
-### 3. Delivery Record Verification
+Describe findings according to the available evidence:
 
-Read the delivery report and check the recorded tool call count:
+- **Reproduced defect:** State the conditions, observed behavior, and impact. For intermittent defects, record both failures and successful controls.
+- **Confirmed missing or partial feature:** Check the task requirements, delivery claims, and available entry points. Describe the gap supported by evidence.
+- **Disclosed unfinished work:** Record what the delivery report explicitly identifies as incomplete.
+- **Unverified work:** State the real devices, external accounts, services, or other conditions still needed for verification. Describe interruptions and stopping points based on available records.
+- **Report discrepancy:** Quote the relevant text and compare it with the observed result and test conditions. Distinguish documentation errors, environment differences, and product defects.
 
-- Not greater than 400: stop after workflow step 4; in the output, list item by item the bugs found during review and the fix-task notes for anything inconsistent with the delivery report
-- Greater than 400: continue to workflow step 5
+## 3. Organize local deliverables
 
-### 4. 产物质量 (Score + Code Quality Review)
+Place the review files at the project root unless the user specifies another location:
 
-Create a folder named `产物质量` in the unpacked repository root, containing `产物质量.md`:
+    产物质量/
+      产物质量.md
+      Numbered evidence screenshots
+      证据/
+    产出物反馈/
+      产出物反馈.md
+      运行截图/
+      问题截图/
+      交付报告差异截图/
 
-- An integer score from 0-10 (no decimals), with the scoring rationale
-- Text review requirements: no Markdown formatting, no tables or special characters; describe the testing process in itemized prose
-- Attach bug screenshots; if the project has no frontend, capture other evidence of failure instead (terminal error output, startup error codes, etc.)
+**产物质量** lists confirmed defects and discrepancies item by item, emphasizing the conditions, observed behavior, and impact. Keep relevant technical identifiers. Collect reproduction steps, API responses, logs, and screenshot provenance in the evidence folder. Add remediation suggestions separately when requested.
 
-### 5. 产出物反馈 (Comprehensive Project Review)
+**问题截图** uses the same item numbers as `产物质量`. Include at least one evidence image per item. Use suffixes such as `05a` and `05b` for multiple images. Evidence can include a real failure screenshot, API response, terminal output, or file comparison. Verify that each image supports the written finding.
 
-Create a folder named `产出物反馈` in the repository root, containing `产出物反馈.md`:
+**运行截图** contains genuine captures of the running project. Inventory actual pages or routes and include important result states such as saved records, generated reports, exports, or successful restoration. Record whether a browser or a real device was used. For projects without a frontend, retain readable operational output, terminal evidence, or API results.
 
-- Text review requirements as above: no Markdown formatting, no tables or special characters, itemized prose
-- Attach screenshots of the project running
+**交付报告差异截图** uses the same discrepancy numbers as the feedback document. Each image presents the original claim, the observed result, and any necessary control. Check the environment, input, and positive or negative labels.
 
-## Evaluation Dimensions
+**产出物反馈** opens with an integer score and its main rationale, followed by functional acceptance results, report discrepancies, disclosed unfinished work, and unverified scope. Base the score on core functionality, defect impact, data consistency, and fulfillment of delivery claims. Apply the platform rubric when one is provided.
 
-- Score: integer 0-10, with rationale based on delivery quality
-- 产物质量 (code quality review): design level — code structure, maintainability, error handling, test coverage
-- 产出物反馈 (comprehensive review): the project's design and actual results, plus a comparison between the delivery report and actual completion
+## 4. Write a platform execution-process evaluation when requested
 
-## Scoring Reference
+Read the ATIF trace to describe how the model divided the work, recovered from failures, tested the result, and whether it fixed findings or repackaged the project after code review. Attribute platform records, model-reported results, and local acceptance findings separately. If the user requests a short review, provide a conversational paragraph ready to paste, around 200 Chinese characters when writing in Chinese.
 
-- 9-10: all core features run; delivery report closely matches reality; high code quality
-- 7-8: main features run; a few bugs or minor discrepancies with the delivery report
-- 5-6: features partially run; obvious bugs or discrepancies with the delivery report
-- 3-4: most features do not run; large gap between the delivery report and reality
-- 0-2: the project fails to start, or the delivered content severely contradicts the report
+Check attachments, draft saving, and final submission separately. Perform each platform action after obtaining the applicable authorization.
 
-## Notes
+## 5. Verify before handoff
 
-- Whenever a new problem is thrown at any workflow step, shut down the local repository's services first
-- Multiple repository versions may be running locally on different ports; do not shut down or use the wrong server port
+- Every confirmed issue has numbered evidence that matches its description and original record.
+- Every discrepancy traces to the original report and observed results, with correctly labeled controls.
+- Runtime captures cover the actual interface and important result states.
+- The score, issue count, screenshot count, file locations, and unverified scope are clear.
