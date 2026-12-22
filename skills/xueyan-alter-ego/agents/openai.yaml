@@ -1,0 +1,4 @@
+interface:
+  display_name: "学研分身"
+  short_description: "按学研要求独立推进调研、提炼结论并制作PPT，核对后提交审阅"
+  default_prompt: "用 $xueyan-alter-ego 按当前学研要求推进任务，提交可审阅的成果。"
