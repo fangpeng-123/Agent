@@ -14,11 +14,21 @@ if (-not [System.IO.Path]::IsPathFullyQualified($TaskPath)) {
 
 $studyRoot = [System.IO.Path]::GetFullPath($TaskPath)
 $studyMiddle = Join-Path $studyRoot '中间文件'
+# 已有任务优先沿用原资料目录，避免在同一任务中创建两个资料入口。
+$researchDirectory = Join-Path $studyMiddle '调研资料'
+$previousDirectory = Join-Path $studyMiddle '参考资料'
+if ((Test-Path -LiteralPath $previousDirectory -PathType Container) -and -not (Test-Path -LiteralPath $researchDirectory)) {
+    $researchDirectory = $previousDirectory
+}
 $directories = @(
     $studyRoot
     (Join-Path $studyRoot 'PPT格式参考')
     $studyMiddle
-    (Join-Path $studyMiddle '参考资料')
+    $researchDirectory
+    (Join-Path $studyMiddle '分析报告')
+    (Join-Path $studyMiddle 'PPT')
+    (Join-Path $studyMiddle 'PPT/附件')
+    (Join-Path $studyMiddle '历史版本')
     (Join-Path $studyMiddle '图片')
     (Join-Path $studyRoot '成品')
 )
